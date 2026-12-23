@@ -1,0 +1,17 @@
+[project]
+name = "bank-marketing-analytics"
+version = "0.1.0"
+description = "Bank marketing campaign performance and contact workload analysis"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "pandas", "numpy", "matplotlib", "seaborn",
+    "openpyxl", "xlsxwriter", "sqlalchemy", "pymysql",
+    "jupyter", "ipykernel", "scipy", "requests", "python-dotenv", "pytest",
+]
+
+[tool.uv]
+package = false
+cache-dir = ".uv-cache"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -14,11 +14,11 @@ Local tag recovery-before-upgrade-6a21465 preserves commit 6a21465238aae7128c6b2
 | SQL | VERIFIED | Disposable MySQL 8.0.46 on loopback. Two loads, 45,211 distinct keys each, 30 identical result files. Four index names including primary, six checks. Python compared each result as a multiset within 0.000101 for aggregate rounding. See evidence/mysql.txt and evidence/sql. Existing service was not used. |
 | Excel | VERIFIED | Nine sheets, one table, two charts, one pivot. Native hidden Excel automation checked Dashboard D7 for caps 3?7 (36,916 / 27,275 / 21,156 / 16,801 / 13,737). Cellular 6+ returned 180 and reset to 253. Saved a copy, removed machine path and editor metadata and checked the archive, 244 cached formula cells and scenario KPIs. See evidence/excel.txt. |
 | Power BI definitions | VERIFIED | Generated and schema-checked report JSON. Five pages, 40 containers, 17 measures, bindings, non-overlap, calendar sort key and embedded CSV checked. Limits intentionally disconnected. Blank counts default to zero and undefined ratios stay blank. |
-| Power BI Desktop and PBIX | BLOCKED | Automatic approval review rejected Desktop launch because of the earlier supervised-session restriction and resource risk. DAX execution, card rendering, slicers and interactions remain INCOMPLETE. No PBIX claimed. Check totals and caps in a supervised session before saving a genuine PBIX. |
+| Power BI Desktop and PBIX | VERIFIED | Supervised Desktop refresh loaded the embedded source. All five report pages rendered with one slicer, four cards, two charts and a table per page. Saved a native PBIX and reopened it in a fresh Desktop process without a refresh. |
 | HTML | VERIFIED | Node harness exercised five pages, cap and history selections, cellular subset, reset, CSV payload and all 360 scenario rows against raw data. Headless Edge checked horizontal overflow at 496 and 1340 CSS pixels, and captured the dashboard screenshot. Browser download UI was not exercised. |
 | Reports and interview | VERIFIED | Six PDF pages and six editable slides reopened. Numeric tokens matched across corresponding pages. Updated the business memo and 65-question guide. Native PowerPoint layout was not reviewed. |
-| Test suite | VERIFIED | 12 passed. Initial formula test omitted 24 shared cells. Corrected after XML inspection. The separate JavaScript harness initially read duration instead of campaign in its independent comparison. Corrected the input index and reran successfully. |
-| Distribution | VERIFIED | 73 files screened for common credential and local path patterns including unpacked Office contents. ZIP entries read back and compared byte for byte. SHA-256 d0aa39442750510fc437e0a727c063b243ec27f68c82f8065dbddb9760cb14d4. No fresh environment install or external publication. |
+| Test suite | VERIFIED | 12 passed at the prior checkpoint. The three affected Power BI and report tests passed after native validation. Initial formula test omitted 24 shared cells. Corrected after XML inspection. The separate JavaScript harness initially read duration instead of campaign in its independent comparison. Corrected the input index and reran successfully. |
+| Distribution | VERIFIED | 82 files screened for common credential and local path patterns including unpacked Office contents. ZIP entries read back and compared byte for byte. SHA-256 b3a02c00adceab2fcb5decb9b2213c72fef76d73f8aac06290d1892821cbaccf. No fresh environment install or external publication. |
 
 ## Local reproduction
 
@@ -28,9 +28,18 @@ Use the existing locked environment, one job at a time. Set OMP_NUM_THREADS, MKL
     python _internal/tools/notebook.py exploratory
     python _internal/tools/check_mysql.py
     python _internal/tools/reconcile_sql.py
-    python _internal/tools/powerbi.py
+    # Use the saved PBIP in Desktop. The old generator predates native serialization.
     node _internal/tools/dashboard_check.js
     python _internal/tools/brief.py
     python -m pytest -q -p no:cacheprovider
 
 Internal generators rely on the preserved local packages, schemas, historical Power Query and DAX templates and SQL evidence. The reviewed native Excel copy is retained privately. The distribution contains the clean workbook. Keep internal evidence and private files outside public uploads.
+
+
+## Supervised Power BI checkpoint
+
+The first PBIP open showed zero records and an incomplete-data warning. Refresh now populated the import model. Local PBIP caches remain excluded. Desktop normalized model and report metadata and omitted the empty measures array on Limits. The structure test now accepts that serialization and checks the PBIX archive.
+
+The original native query and reopened-file query in evidence/desktop_dax.txt and evidence/pbix_dax.txt matched exactly. All 340 DAX values matched independent Python aggregation of bank_cleaned.csv for caps 3?7 overall, without previous contact, with prior contact and for cellular. Exposure and affected counts agreed with saved MySQL Q26 and Q12, including segmented net results. Frequency shares were checked separately against Q05. At five, 45,211 records contain 124,956 attempts, 5,289 wins, 21,156 excess attempts and 253 exposed wins. Net is 4,253 at five and 4,375.5 at six under the stated assumptions.
+
+Native slicer checks covered cellular (4,369 wins), primary education (591 wins), prior success (1,511 observations), cap six (161 exposed wins), no prior contact and prior contact (?434 net at five for prior). Selections were cleared. The five screenshots show the default pages. Checks cover representative interactions, not every possible combination. Some screenshots include a page-tab tooltip at the bottom. The first Save As produced an extra project preserved under recovery/desktop-save. The final file was saved with the Power BI file type and contains a DataModel. Desktop was closed after validation.

@@ -44,7 +44,7 @@ Use the six [briefing slides](../reports/Briefing.pdf) and pause for a live demo
 
 **3:15–4:05 · Explain value.** The bank has no unit cost or observed treatment outcome in this dataset. The sensitivity example on slide five measures results in marginal call costs. If half the historical excess were avoided and a quarter of exposed subscriptions lost, the sign depends on the contribution per subscription. At 100 call costs the balance is positive. At 250 it becomes negative. Both cases are illustrative. This gives finance a specific request for the missing inputs and prevents an unsupported savings claim.
 
-**4:05–5:00 · Recommend a test.** Start with people who remain undecided after four attempts, have no prior campaign contact and can still be contacted. Assign each person once. Compare stopping with ongoing permitted practice. Measure 30-day subscription by assigned group and monitor workload, complaint rates and opt-outs. Estimate sample size using local eligibility and a business-approved loss margin. Require positive net benefit and evidence that any decline is within that margin. The current results justify feasibility work. Close by showing the offline dashboard and explaining that the separate Power BI model and measure specifications still need Desktop testing.
+**4:05–5:00 · Recommend a test.** Start with people who remain undecided after four attempts, have no prior campaign contact and can still be contacted. Assign each person once. Compare stopping with ongoing permitted practice. Measure 30-day subscription by assigned group and monitor workload, complaint rates and opt-outs. Estimate sample size using local eligibility and a business-approved loss margin. Require positive net benefit and evidence that any decline is within that margin. The current results justify feasibility work. Close by showing the offline dashboard and explaining that the native Power BI file was reopened and checked against the project data.
 
 ## STAR
 
@@ -66,7 +66,7 @@ Operations needs a staffing estimate, finance needs a break-even test, and risk 
 2. **Prepare in Python.** In pandas, (df.campaign - k).clip(lower=0) retains only positive differences. Groupby aggregates counts before dividing. Compare original fields and every recomputed derivative after a temporary CSV round trip, then replace the output. Treat current attempts and duration as retrospective information. A predictive alternative needs time-stamped pre-call features and out-of-time validation.
 3. **Load and reconcile.** Calendar month joins many observations to one label. A primary key supports repeatable upserts. Check result counts and values independently with pandas. DENSE_RANK preserves equal response ranks. A secondary display key makes ties reproducible.
 4. **Demonstrate Excel.** Dashboard B4 chooses 3?7. MATCH locates the scenario and INDEX returns the KPI. SUMIF totals attempts above k, then COUNTIF multiplied by k removes the permitted attempts on those rows. D7 changes from 36,916 at three to 13,737 at seven. Pivot Review filters its own cache. Cellular 6+ gives 180 subscriptions and reset gives 253.
-5. **Explain the semantic model.** Power Query decompresses the embedded CSV, promotes headers, assigns types and checks key uniqueness. Campaign is the fact table. Limits is intentionally disconnected because a threshold is an inequality. SELECTEDVALUE defaults to five with no single selection. SUMX sums positive row excess. KEEPFILTERS intersects the threshold with the visible population. DIVIDE leaves an undefined rate blank. Scenario net is half the excess minus 25 times exposed wins. Desktop rendering remains untested.
+5. **Explain the semantic model.** Power Query decompresses the embedded CSV, promotes headers, assigns types and checks key uniqueness. Campaign is the fact table. Limits is intentionally disconnected because a threshold is an inequality. SELECTEDVALUE defaults to five with no single selection. SUMX sums positive row excess. KEEPFILTERS intersects the threshold with the visible population. DIVIDE leaves an undefined rate blank. Scenario net is half the excess minus 25 times exposed wins. All five pages rendered in Desktop.
 6. **Communicate.** Use the [business memo](../reports/Business_Insights.md) to show what would change the choice. At five, the assumed contribution breaks even at 167.24 call costs. If a randomized trial is infeasible, start with prospective logging and estimate uncertainty. A matched observational comparison would still risk unmeasured confounding.
 
 ### Data dictionary
@@ -334,7 +334,7 @@ It intersects the threshold with any existing contact-count filter. This preserv
 
 ## 57. What is actually verified in Power BI?
 
-The PBIP project contains five pages and 40 visual definitions. Desktop execution and interactions await manual validation. The HTML report was tested separately.
+The PBIP project contains five pages and 40 visual definitions. Desktop loaded all five pages. Each slicer was tested and reset. All 17 measures matched Python across 20 contexts, and the saved PBIX reopened with the same results. The HTML report was tested separately.
 
 ## 58. What does 16.93% mean?
 
@@ -362,7 +362,7 @@ Use demographic groups to check representation and guardrails. Do not turn histo
 
 ## 64. What did the clean replay establish?
 
-The earlier project version reproduced its prepared files and SQL outputs in a clean environment. That check predates this consolidated release. Desktop Power BI remains separate.
+The earlier project version reproduced its prepared files and SQL outputs in a clean environment. That check predates this consolidated release. Native Power BI was verified separately.
 
 ## 65. What would improve this analysis most?
 

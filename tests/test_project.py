@@ -87,6 +87,11 @@ def test_powerbi_structure():
     encoded = "".join(re.findall(r'"([A-Za-z0-9+/=]{100,})"', "".join(source)))
     embedded = zlib.decompress(base64.b64decode(encoded), -15)
     assert embedded.splitlines() == (ROOT / "data/bank_cleaned.csv").read_bytes().splitlines()
+    with ZipFile(folder / "Bank_Marketing_Dashboard.pbix") as native:
+        assert native.getinfo("DataModel").file_size > 0
+        assert native.testzip() is None
+        assert sum(f.endswith("/visual.json") for f in native.namelist()) == 40
+        assert sum(f.endswith("/page.json") for f in native.namelist()) == 5
     pages = list(folder.rglob("page.json"))
     assert len(pages) == 5
     assert all(len(list(p.parent.rglob("visual.json"))) == 8 for p in pages)
@@ -167,7 +172,7 @@ def test_cached_excel_calculations(metrics):
 def test_visual_bindings_and_layout():
     folder = ROOT / "powerbi"
     tables = json.loads((folder / "Campaign.SemanticModel/model.bim").read_bytes())["model"]["tables"]
-    names = {t["name"]: {c["name"] for c in t["columns"] + t["measures"]} for t in tables}
+    names = {t["name"]: {c["name"] for c in t["columns"] + t.get("measures", [])} for t in tables}
     assert next(c for c in tables[0]["columns"] if c["name"] == "month")["sortByColumn"] == "month_num"
     for page in folder.rglob("page.json"):
         bounds = []

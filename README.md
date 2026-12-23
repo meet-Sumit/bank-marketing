@@ -14,10 +14,11 @@
 | Check the five-attempt scenario | Open [the Excel workbook](excel/Bank_Marketing_Analysis.xlsx) and change cell B4 on Dashboard to a limit from 3 to 7 |
 | Follow the analysis | Read the saved [Python notebook](python/exploratory_analysis.ipynb) with its charts |
 | Review 30 business questions | Read [MySQL queries](sql/business_analysis.sql), especially Q05, Q12, Q21 and Q26 |
+| Explore the report | [Power BI Desktop file](powerbi/Bank_Marketing_Dashboard.pbix) with loaded data and [scenario screenshot](screenshots/powerbi_economics.png) |
 | Inspect the BI design | [Power BI project](powerbi/Bank_Marketing_Dashboard.pbip) with an embedded snapshot, five pages and 40 visuals |
 | Practice explaining the work | [Interview guide](interview/Interview_Guide.md) with timed answers and 65 questions |
 
-The disconnected Limits table drives threshold measures. The Scenario Economics page uses the assumptions above. Native Power BI loading, measures and interactions await a supervised Desktop check. The HTML dashboard works independently. The workbook passed all five limit checks and a cellular slicer reset in native Excel. The workbook, BI model, notebook and reports are saved snapshots.
+The disconnected Limits table drives threshold measures. The Scenario Economics page uses the assumptions above. Open the PBIX for the validated snapshot. For a clean PBIP checkout, select **Refresh now** to load the embedded data. Desktop rendered all five pages. All 17 measures matched independent calculations across five caps and four populations. The prior, channel, education, history and limit slicers were exercised and reset. The HTML dashboard works independently. The workbook passed all five limit checks and a cellular slicer reset in native Excel. The workbook, BI model, notebook and reports are saved snapshots.
 
 ## Reproduce the data checks
 

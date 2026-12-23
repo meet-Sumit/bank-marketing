@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Bank_Marketing_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "df5819d8-3f03-4043-a212-28b2131608ba"
+  }
+}

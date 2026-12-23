@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "000000000000000000cf",
   "position": {
     "x": 646,
     "y": 198,
     "z": 7,
-    "width": 610,
     "height": 263,
+    "width": 610,
     "tabOrder": 7
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Campaign.age_group",
-              "nativeQueryRef": "age_group"
+              "nativeQueryRef": "age_group",
+              "active": true
             }
           ]
         },

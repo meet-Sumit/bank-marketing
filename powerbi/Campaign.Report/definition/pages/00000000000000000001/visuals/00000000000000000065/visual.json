@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "00000000000000000065",
   "position": {
     "x": 16,
     "y": 14,
     "z": 1,
-    "width": 174,
     "height": 162,
+    "width": 174,
     "tabOrder": 1
   },
   "visual": {
@@ -27,11 +27,19 @@
                 }
               },
               "queryRef": "Campaign.contact",
-              "nativeQueryRef": "contact"
+              "nativeQueryRef": "contact",
+              "active": true
             }
           ]
         }
       }
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {}
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -69,5 +77,23 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "29b816c65888067e9427",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Campaign"
+              }
+            },
+            "Property": "contact"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }

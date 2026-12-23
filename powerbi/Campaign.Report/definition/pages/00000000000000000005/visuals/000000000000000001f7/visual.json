@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "000000000000000001f7",
   "position": {
-    "x": 465,
-    "y": 10,
+    "x": 472,
+    "y": 14,
     "z": 3,
-    "width": 260,
-    "height": 165,
+    "width": 256,
+    "height": 162,
     "tabOrder": 3
   },
   "visual": {
@@ -23,11 +23,11 @@
                       "Entity": "Campaign"
                     }
                   },
-                  "Property": "Exposed wins"
+                  "Property": "Opportunity cost"
                 }
               },
-              "queryRef": "Campaign.Exposed wins",
-              "nativeQueryRef": "Exposed wins"
+              "queryRef": "Campaign.Opportunity cost",
+              "nativeQueryRef": "Opportunity cost"
             }
           ]
         }
@@ -47,7 +47,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Exposed wins'"
+                  "Value": "'Opportunity cost'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

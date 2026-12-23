@@ -28,13 +28,13 @@ SELECT frequency,SUM(campaign) attempts
  FROM outreach
  WHERE subscribed=0
  GROUP BY frequency
- ORDER BY attempts DESC;
+ ORDER BY attempts DESC,frequency;
 
 -- Q05 How concentrated is workload?
 SELECT frequency,SUM(campaign) attempts,100*SUM(campaign)/SUM(SUM(campaign)) OVER() share_pct
  FROM outreach
  GROUP BY frequency
- ORDER BY attempts DESC;
+ ORDER BY attempts DESC,frequency;
 
 -- Q06 Which jobs contribute most wins?
 SELECT job,SUM(subscribed) wins,COUNT(*) n
@@ -46,27 +46,27 @@ SELECT job,SUM(subscribed) wins,COUNT(*) n
 SELECT education,COUNT(*) n,AVG(subscribed) response
  FROM outreach
  GROUP BY education
- ORDER BY response DESC;
+ ORDER BY response DESC,education;
 
 -- Q08 What is age representation within bands?
 SELECT age_group,frequency,COUNT(*) n,COUNT(*)/SUM(COUNT(*)) OVER(PARTITION BY frequency) mix
  FROM outreach
  GROUP BY age_group,frequency
- ORDER BY frequency,n DESC;
+ ORDER BY frequency,n DESC,age_group;
 
 -- Q09 How much exposure has negative balance?
 SELECT loan_status,COUNT(*) n,SUM(subscribed) wins
  FROM outreach
  WHERE balance<0
  GROUP BY loan_status
- ORDER BY n DESC;
+ ORDER BY n DESC,loan_status;
 
 -- Q10 Which balance bands differ from baseline?
 SELECT balance_group,AVG(subscribed)-(SELECT AVG(subscribed)
  FROM outreach) gap
  FROM outreach
  GROUP BY balance_group
- ORDER BY gap DESC;
+ ORDER BY gap DESC,balance_group;
 
 -- Q11 Which months have more rows than average?
 WITH m AS (SELECT month_name,COUNT(*) n,AVG(subscribed) response
@@ -75,20 +75,25 @@ WITH m AS (SELECT month_name,COUNT(*) n,AVG(subscribed) response
  FROM m
  WHERE n>(SELECT AVG(n)
  FROM m)
- ORDER BY n DESC;
+ ORDER BY n DESC,month_name;
 
--- Q12 How do adjacent month labels compare?
-WITH m AS (SELECT month_num,AVG(subscribed) r
- FROM outreach
- GROUP BY month_num) SELECT month_num,r,r-LAG(r) OVER(ORDER BY month_num) delta
- FROM m
- ORDER BY month_num;
+-- Q12 How do caps compare within previous-contact groups at 50% avoidance, 25% loss and value 100?
+WITH exposure AS (
+ SELECT prior,k,SUM(campaign>k) affected,SUM(IF(campaign>k,subscribed,0)) wins,
+        SUM(GREATEST(campaign-k,0)) excess
+ FROM outreach CROSS JOIN limits_k GROUP BY prior,k
+), priced AS (
+ SELECT *, 25*wins opportunity, .5*excess-25*wins net,
+        2.0*excess/NULLIF(wins,0) break_even FROM exposure
+)
+SELECT *,net-LAG(net) OVER(PARTITION BY prior ORDER BY k) marginal
+ FROM priced ORDER BY prior,k;
 
 -- Q13 Where is channel missingness concentrated?
 SELECT month_name,COUNT(*) n,SUM(contact='unknown') unavailable
  FROM outreach
  GROUP BY month_name
- ORDER BY unavailable DESC;
+ ORDER BY unavailable DESC,month_name;
 
 -- Q14 How do channels rank within frequency?
 WITH g AS (SELECT frequency,contact,AVG(subscribed) r,COUNT(*) n
@@ -96,7 +101,7 @@ WITH g AS (SELECT frequency,contact,AVG(subscribed) r,COUNT(*) n
  GROUP BY frequency,contact) SELECT g.*,DENSE_RANK() OVER(PARTITION BY frequency
  ORDER BY r DESC) pos
  FROM g
- ORDER BY frequency,pos;
+ ORDER BY frequency,pos,contact;
 
 -- Q15 How often is final duration zero?
 SELECT y,COUNT(*) n
@@ -109,7 +114,7 @@ SELECT y,COUNT(*) n
 SELECT history,COUNT(*) n,SUM(subscribed) wins,AVG(subscribed) response
  FROM outreach
  GROUP BY history
- ORDER BY response DESC;
+ ORDER BY response DESC,history;
 
 -- Q17 How often is prior outcome unknown despite contact?
 SELECT COUNT(*) n,SUM(subscribed) wins
@@ -121,21 +126,21 @@ SELECT CASE WHEN pdays<=90 THEN '0-90' WHEN pdays<=180 THEN '91-180' ELSE '181+'
  FROM outreach
  WHERE pdays>=0
  GROUP BY age_days
- ORDER BY n DESC;
+ ORDER BY n DESC,age_days;
 
 -- Q19 Which previous outcomes carry repeat work?
 SELECT history,SUM(campaign) attempts,AVG(previous) prior_mean
  FROM outreach
  WHERE previous>0
  GROUP BY history
- ORDER BY attempts DESC;
+ ORDER BY attempts DESC,history;
 
 -- Q20 How does prior success vary by channel?
 SELECT contact,COUNT(*) n,AVG(subscribed) response
  FROM outreach
  WHERE history='success'
  GROUP BY contact
- ORDER BY n DESC;
+ ORDER BY n DESC,contact;
 
 -- Q21 What share of wins comes from each band?
 SELECT frequency,SUM(subscribed) wins,SUM(subscribed)/SUM(SUM(subscribed)) OVER() mix
@@ -143,13 +148,13 @@ SELECT frequency,SUM(subscribed) wins,SUM(subscribed)/SUM(SUM(subscribed)) OVER(
  GROUP BY frequency
  ORDER BY frequency;
 
--- Q22 Where does cumulative volume pass half?
-WITH g AS (SELECT campaign,COUNT(*) n
+-- Q22 What is the median for odd or even row counts?
+WITH ordered AS (
+ SELECT campaign,ROW_NUMBER() OVER(ORDER BY campaign,record_id) rn,COUNT(*) OVER() n
  FROM outreach
- GROUP BY campaign), h AS (SELECT campaign,SUM(n) OVER(ORDER BY campaign)/SUM(n) OVER() portion
- FROM g) SELECT MIN(campaign) median_attempts
- FROM h
- WHERE portion>=0.5;
+)
+SELECT AVG(campaign) median_attempts FROM ordered
+ WHERE rn IN ((n+1) DIV 2,(n+2) DIV 2);
 
 -- Q23 How does yield vary with exact attempt count?
 SELECT campaign,COUNT(*) n,AVG(subscribed) response
@@ -162,13 +167,13 @@ SELECT campaign,COUNT(*) n,AVG(subscribed) response
 SELECT contact,SUM(excess_5) excess,SUM(excess_5)/SUM(campaign) portion
  FROM outreach
  GROUP BY contact
- ORDER BY excess DESC;
+ ORDER BY excess DESC,contact;
 
 -- Q25 Which loan groups carry high frequency?
 SELECT loan_status,COUNT(*) n,AVG(campaign>=6) high_share
  FROM outreach
  GROUP BY loan_status
- ORDER BY high_share DESC;
+ ORDER BY high_share DESC,loan_status;
 
 -- Q26 How do candidate limits compare?
 SELECT k,SUM(campaign>k) affected,SUM(IF(campaign>k,subscribed,0)) wins,SUM(GREATEST(campaign-k,0)) excess,SUM(GREATEST(campaign-k,0))/SUM(campaign) portion
@@ -190,7 +195,7 @@ SELECT m.label,SUM(o.excess_5) excess
  FROM observation o
  JOIN calendar_month m ON m.month_num=o.month_num
  GROUP BY m.label
- ORDER BY excess DESC;
+ ORDER BY excess DESC,m.label;
 
 -- Q29 Which history bands expose wins at five?
 SELECT history,SUM(subscribed) wins,SUM(excess_5) excess

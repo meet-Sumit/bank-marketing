@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS bank_campaign CHARACTER SET utf8mb4;
 USE bank_campaign;
 CREATE TABLE IF NOT EXISTS calendar_month (
- month_num TINYINT PRIMARY KEY,
+ month_num TINYINT PRIMARY KEY CHECK (month_num BETWEEN 1 AND 12),
  label CHAR(3) UNIQUE NOT NULL
 );
 CREATE TABLE IF NOT EXISTS observation (
@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS observation (
  PRIMARY KEY(record_id),
  FOREIGN KEY(month_num) REFERENCES calendar_month(month_num),
  INDEX ix_attempts(campaign),
+ INDEX ix_prior_attempts(prior,campaign),
+ CHECK (duration>=0 AND previous>=0 AND day BETWEEN 1 AND 31 AND age>=18),
+ CHECK ((pdays=-1)=(previous=0) AND prior=IF(previous=0,'none','prior')),
+ CHECK (y IN ('yes','no') AND subscribed=(y='yes')),
+ CHECK (excess_3=GREATEST(campaign-3,0) AND excess_4=GREATEST(campaign-4,0)
+    AND excess_5=GREATEST(campaign-5,0) AND excess_6=GREATEST(campaign-6,0)
+    AND excess_7=GREATEST(campaign-7,0)),
  CHECK (campaign >= 1 AND subscribed IN (0,1) AND pdays >= -1)
 );
 

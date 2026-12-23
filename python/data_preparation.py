@@ -1,5 +1,6 @@
 """Build the analytical file from the pinned original. Run from project root."""
 import hashlib
+from tempfile import NamedTemporaryFile
 import io
 from pathlib import Path
 from zipfile import ZipFile
@@ -33,8 +34,13 @@ def acquire():
                 raise ValueError("Unexpected or damaged archive")
             archive = package.read(member)
     raw_frame(archive)
-    with CSV.open("xb") as output:
+    with NamedTemporaryFile(dir=CSV.parent, delete=False) as output:
+        temp = Path(output.name)
         output.write(archive)
+    try:
+        temp.rename(CSV)  # Windows refuses an existing destination
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def raw_frame(data=None):
@@ -81,6 +87,14 @@ def reconcile(df):
         raise ValueError("Source order changed")
 
 
+    pd.testing.assert_frame_equal(df, features(df.iloc[:, :18]))
+
+
+# Descriptive fields only. Exclude current campaign outcomes, timing and proxies.
+PRE_CAMPAIGN = ["age", "job", "marital", "education", "default", "balance",
+                "housing", "loan", "pdays", "previous", "poutcome"]
+
+
 def features(df):
     result = df.copy()
     for name, field, cuts, labels in [
@@ -111,10 +125,17 @@ def prepare():
     result = features(records)
     if result.isna().any().any():
         raise ValueError("Unassigned group")
-    result.to_csv(FACT, index=False)
-    saved = pd.read_csv(FACT)
-    reconcile(saved)
-    pd.testing.assert_frame_equal(result, saved)
+    with NamedTemporaryFile(dir=FACT.parent, delete=False) as output:
+        tmp = Path(output.name)
+    try:
+        result.to_csv(tmp, index=False)
+        saved = pd.read_csv(tmp, dtype={"record_id": "int64", "subscribed": "int64"})
+        reconcile(saved)
+        tmp.replace(FACT)
+    except (ValueError, AssertionError, OSError) as exc:
+        raise RuntimeError("Clean file validation failed. Previous file retained.") from exc
+    finally:
+        tmp.unlink(missing_ok=True)
     print(saved.groupby("frequency").agg(
         records=("record_id", "size"), attempts=("campaign", "sum"),
         subscriptions=("subscribed", "sum"), response=("subscribed", "mean")

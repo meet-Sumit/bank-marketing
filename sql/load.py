@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from data_preparation import ROOT, FACT, MONTHS, reconcile, features
+from data_preparation import ROOT, FACT, MONTHS, reconcile
 
 SQL = ROOT / "sql"
 
@@ -19,7 +19,7 @@ def statements(path):
 def load(conn, output=None):
     df = pd.read_csv(FACT)
     reconcile(df)
-    pd.testing.assert_frame_equal(df, features(df.iloc[:, :18]))
+
     with conn.cursor() as cur:
         for stmt in statements(SQL/"database_setup.sql"):
             cur.execute(stmt)
@@ -27,13 +27,13 @@ def load(conn, output=None):
         cur.execute(use_db)
         conn.begin()
         try:
-            cur.executemany("INSERT INTO calendar_month VALUES (%s,%s) "
-                            "ON DUPLICATE KEY UPDATE label=VALUES(label)", list(enumerate(MONTHS, 1)))
+            cur.executemany("INSERT INTO calendar_month VALUES (%s,%s) AS incoming "
+                            "ON DUPLICATE KEY UPDATE label=incoming.label", list(enumerate(MONTHS, 1)))
             data = df.drop(columns="month")
             names = ",".join(f"`{name}`" for name in data)
             values = ",".join(["%s"] * len(data.columns))
-            updates = ",".join(f"`{k}`=VALUES(`{k}`)" for k in data.columns[1:])
-            query = f"INSERT INTO observation ({names}) VALUES ({values}) ON DUPLICATE KEY UPDATE {updates}"
+            updates = ",".join(f"`{k}`=incoming.`{k}`" for k in data.columns[1:])
+            query = f"INSERT INTO observation ({names}) VALUES ({values}) AS incoming ON DUPLICATE KEY UPDATE {updates}"
             for offset in range(0, len(data), 1000):
                 cur.executemany(query, list(data.iloc[offset:offset+1000].itertuples(index=False,name=None)))
             cur.execute(quality)
@@ -58,7 +58,10 @@ def load(conn, output=None):
             print(f"Q{number:02}", len(result), "rows")
             if output is not None:
                 output.mkdir(parents=True, exist_ok=True)
-                result.to_csv(output / f"Q{number:02}.csv", index=False)
+                dest = output / f"Q{number:02}.csv"
+                tmp = dest.with_suffix(".tmp")
+                result.to_csv(tmp, index=False)
+                tmp.replace(dest)
 
 
 if __name__ == "__main__":

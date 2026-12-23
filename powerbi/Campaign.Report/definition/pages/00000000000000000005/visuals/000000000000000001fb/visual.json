@@ -41,11 +41,11 @@
                       "Entity": "Campaign"
                     }
                   },
-                  "Property": "Exposed wins"
+                  "Property": "Break even"
                 }
               },
-              "queryRef": "Campaign.Exposed wins",
-              "nativeQueryRef": "Exposed wins"
+              "queryRef": "Campaign.Break even",
+              "nativeQueryRef": "Break even"
             }
           ]
         }
@@ -65,7 +65,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Exposed wins by limit'"
+                  "Value": "'Break even by limit'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

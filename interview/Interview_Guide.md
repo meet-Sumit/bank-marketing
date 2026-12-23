@@ -4,7 +4,7 @@ Use these as practice scripts. Describe your actual contribution honestly, inclu
 
 ## 30 seconds
 
-This portfolio study asks whether a bank should test fewer follow-up calls. Across 45,211 campaign records, 21,156 reported attempts exceeded five per record. That is 16.93% of workload. I would recommend testing a five-attempt rule because 253 observed subscriptions were in the affected records. The file cannot show how many would have occurred if outreach had stopped.
+This portfolio study asks whether a bank should test fewer follow-up calls. Across 45,211 campaign records, 21,156 reported attempts exceeded five per record. That is 16.93% of workload. Those records contain 253 subscriptions. Six leads overall under illustrative costs, while four leads without previous contact. I would measure eligibility before testing either. The file cannot show how many would have occurred if outreach had stopped.
 
 ## One minute
 
@@ -12,9 +12,9 @@ Imagine an operations lead asking whether repeated telephone outreach is worth t
 
 This project uses Python to validate and group the data, MySQL to answer 30 business questions and Excel and an offline dashboard to compare limits. At five attempts, the historical excess was 21,156 out of 124,956 contacts. Frequent outreach had lower observed response, but successful conversations can also stop calls early. That makes the direction of cause uncertain.
 
-My recommendation is a controlled pilot with subscription protection and complaint monitoring. The project has no measured financial savings.
+At 50% avoidance, 25% loss and 100 call costs per win, six narrowly beats five and all caps are negative with prior contact. I would check feasibility first. The project has no measured financial savings.
 
-## Two minutes
+## Three minutes
 
 The problem is balancing staff time against the risk of losing subscriptions. A bank might assume that making fewer calls would be cheaper, but stopping a call that would have produced a valuable subscription could be costly.
 
@@ -24,7 +24,11 @@ Python checks the source CSV hash, keeps negative balances and distinguishes unk
 
 The most interesting group has six or more contacts. It represents more than a third of attempts but less than five percent of subscriptions. Removing the first five contacts from consideration leaves 21,156 historical attempts above the limit. The affected rows contain 253 subscriptions. Calling these losses would assume an outcome we never observed.
 
-The next step would be to randomize eligible people after five unsuccessful attempts and compare usual outreach with stopping. I would measure subscriptions over 30 days, attempts, complaints and incremental cost. The final recommendation depends on whether the bank can protect response while improving net value.
+I compared the value of workload avoided with the contribution at risk. Suppose we remove half the excess and lose a quarter of exposed subscriptions. At a contribution of 100 marginal call costs, a six-call limit beats five by just 122.5 units. That small advantage disappears if the loss rate falls below about 23.67%. The historical data cannot estimate that rate.
+
+The ranking changes with previous contact. Four leads without previous contact, but even seven trails usual practice in the prior group. A single blanket rule would miss that difference. I would first log unique eligible people and check consent. Even assuming equal response at six percent and allowing a one-point decline, we would need about 8,854 people per arm. The historical no-history group above four contains only 5,491 observations.
+
+If recruitment is feasible, I would randomize eligible people without prior campaign contact after four unsuccessful attempts and compare usual outreach with stopping. I would measure subscriptions over 30 days, attempts, complaints and incremental cost. The final recommendation depends on whether the bank can protect response while improving net value.
 
 ## Five-minute walkthrough
 
@@ -40,7 +44,7 @@ Use the six [briefing slides](../reports/Briefing.pdf) and pause for a live demo
 
 **3:15–4:05 · Explain value.** The bank has no unit cost or observed treatment outcome in this dataset. The sensitivity example on slide five measures results in marginal call costs. If half the historical excess were avoided and a quarter of exposed subscriptions lost, the sign depends on the contribution per subscription. At 100 call costs the balance is positive. At 250 it becomes negative. Both cases are illustrative. This gives finance a specific request for the missing inputs and prevents an unsupported savings claim.
 
-**4:05–5:00 · Recommend a test.** Start with people who remain undecided after five attempts and can still be contacted. Assign each person once. Compare stopping with ongoing permitted practice. Measure 30-day subscription by assigned group and monitor workload, complaint rates and opt-outs. Estimate sample size using local eligibility and a business-approved loss margin. Require positive net benefit and evidence that any decline is within that margin. The current results justify feasibility work. Close by showing the offline dashboard and explaining that the separate Power BI model and measure specifications still need Desktop testing.
+**4:05–5:00 · Recommend a test.** Start with people who remain undecided after four attempts, have no prior campaign contact and can still be contacted. Assign each person once. Compare stopping with ongoing permitted practice. Measure 30-day subscription by assigned group and monitor workload, complaint rates and opt-outs. Estimate sample size using local eligibility and a business-approved loss margin. Require positive net benefit and evidence that any decline is within that margin. The current results justify feasibility work. Close by showing the offline dashboard and explaining that the separate Power BI model and measure specifications still need Desktop testing.
 
 ## STAR
 
@@ -53,6 +57,31 @@ Use the six [briefing slides](../reports/Briefing.pdf) and pause for a live demo
 
 - Analyzed 45,211 UCI campaign observations with Python and 30 MySQL 8 queries, reconciling 124,956 contacts and 5,289 subscriptions across tools.
 - Compared five outreach limits in Excel and an offline dashboard, identifying 16.93% historical workload above five attempts and designing a randomized evaluation.
+
+## End-to-end technical walkthrough
+
+Operations needs a staffing estimate, finance needs a break-even test, and risk needs a pre-agreed limit on lost subscriptions. Agree on the observation, denominator and eligibility rule before writing code.
+
+1. **Acquire and profile.** Pin the UCI full file by SHA-256. Preserve all 17 original fields and add a stable row ordinal. Check duplicates, unknowns, ranges, category domains and the relation between previous and pdays.
+2. **Prepare in Python.** In pandas, (df.campaign - k).clip(lower=0) retains only positive differences. Groupby aggregates counts before dividing. Compare original fields and every recomputed derivative after a temporary CSV round trip, then replace the output. Treat current attempts and duration as retrospective information. A predictive alternative needs time-stamped pre-call features and out-of-time validation.
+3. **Load and reconcile.** Calendar month joins many observations to one label. A primary key supports repeatable upserts. Check result counts and values independently with pandas. DENSE_RANK preserves equal response ranks. A secondary display key makes ties reproducible.
+4. **Demonstrate Excel.** Dashboard B4 chooses 3?7. MATCH locates the scenario and INDEX returns the KPI. SUMIF totals attempts above k, then COUNTIF multiplied by k removes the permitted attempts on those rows. D7 changes from 36,916 at three to 13,737 at seven. Pivot Review filters its own cache. Cellular 6+ gives 180 subscriptions and reset gives 253.
+5. **Explain the semantic model.** Power Query decompresses the embedded CSV, promotes headers, assigns types and checks key uniqueness. Campaign is the fact table. Limits is intentionally disconnected because a threshold is an inequality. SELECTEDVALUE defaults to five with no single selection. SUMX sums positive row excess. KEEPFILTERS intersects the threshold with the visible population. DIVIDE leaves an undefined rate blank. Scenario net is half the excess minus 25 times exposed wins. Desktop rendering remains untested.
+6. **Communicate.** Use the [business memo](../reports/Business_Insights.md) to show what would change the choice. At five, the assumed contribution breaks even at 167.24 call costs. If a randomized trial is infeasible, start with prospective logging and estimate uncertainty. A matched observational comparison would still risk unmeasured confounding.
+
+### Data dictionary
+
+| Fields | Meaning and cautions |
+| --- | --- |
+| age, job, marital, education | Demographics for description and fairness checks |
+| default, balance, housing, loan | Credit default, average yearly balance in euros, housing and personal loan flags |
+| contact, day, month, duration | Last channel, day of month, month label and final contact seconds |
+| campaign, y | Current campaign attempt count including the last contact and term-deposit outcome |
+| previous, pdays, poutcome | Earlier contact count, elapsed days (?1 for none), prior outcome |
+| record_id, subscribed, month_num | Source ordinal, binary yes indicator, calendar sorting key |
+| prior, history, loan_status | Contact flag, separate no-history label, combined loan flags |
+| age_group, balance_group, frequency | Age and balance bands and 1?2, 3?5 or 6+ calls |
+| excess_3 through excess_7 | Attempts above each candidate cap |
 
 ## Practice by phase
 
@@ -123,9 +152,9 @@ Subtract overall rate in proportion units. The 1000+ group is about 3.69 percent
 
 Compare pooled monthly bases before interpreting rates. May has 13,766 rows and only 6.72% response. Compare its mix before reallocating activity.
 
-## 12. How do adjacent month labels compare?
+## 12. How does previous contact change the decision?
 
-January lacks a predecessor and differences are descriptive. February minus January is about 6.53 percentage points. January returns NULL because no earlier label is present in the window.
+Cross join each observation to five limits. Aggregate by prior flag and limit before pricing. LAG compares adjacent limits within a group. At four, no history gives +4,857.5 and prior gives ?1,020. Calendar months pool different years and cannot support consecutive-month trends.
 
 ## 13. Where is channel missingness concentrated?
 
@@ -163,9 +192,9 @@ Restrict the comparison to selected prior successes. Cellular contributes 1,385 
 
 Use all wins as denominator. The 1–2 band contributes 3,962 of 5,289 wins, or 74.91%. The within-band response is a different calculation.
 
-## 22. Where does cumulative volume pass half?
+## 22. How do you calculate a true median in MySQL?
 
-Running row counts give a discrete median. The cumulative count reaches half at two. This median is less influenced by the 63-attempt tail than the arithmetic mean.
+Sort by attempts and record ID. Average the values at integer positions (n+1) DIV 2 and (n+2) DIV 2. For an odd count both positions identify the same row. For [1,2,5,8] the result is 3.5. The source median is two.
 
 ## 23. How does yield vary with exact attempt count?
 

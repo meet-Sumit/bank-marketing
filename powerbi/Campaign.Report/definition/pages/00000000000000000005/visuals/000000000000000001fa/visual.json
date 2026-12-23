@@ -41,11 +41,11 @@
                       "Entity": "Campaign"
                     }
                   },
-                  "Property": "Excess"
+                  "Property": "Scenario net"
                 }
               },
-              "queryRef": "Campaign.Excess",
-              "nativeQueryRef": "Excess"
+              "queryRef": "Campaign.Scenario net",
+              "nativeQueryRef": "Scenario net"
             }
           ]
         }
@@ -65,7 +65,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Excess by limit'"
+                  "Value": "'Scenario net by limit'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

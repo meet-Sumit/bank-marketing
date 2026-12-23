@@ -200,17 +200,17 @@
         "measures": [
           {
             "name": "Records",
-            "expression": "COUNTROWS(Campaign)",
+            "expression": "COALESCE((COUNTROWS(Campaign)), 0)",
             "formatString": "#,0"
           },
           {
             "name": "Attempts",
-            "expression": "SUM(Campaign[campaign])",
+            "expression": "COALESCE((SUM(Campaign[campaign])), 0)",
             "formatString": "#,0"
           },
           {
             "name": "Subscriptions",
-            "expression": "SUM(Campaign[subscribed])",
+            "expression": "COALESCE((SUM(Campaign[subscribed])), 0)",
             "formatString": "#,0"
           },
           {
@@ -240,17 +240,17 @@
           },
           {
             "name": "Excess",
-            "expression": "VAR k = [Limit chosen] RETURN SUMX(Campaign, MAX(0, Campaign[campaign] - k))",
+            "expression": "COALESCE((VAR k = [Limit chosen] RETURN SUMX(Campaign, MAX(0, Campaign[campaign] - k))), 0)",
             "formatString": "#,0"
           },
           {
             "name": "Affected",
-            "expression": "VAR k = [Limit chosen] RETURN CALCULATE([Records], KEEPFILTERS(Campaign[campaign] > k))",
+            "expression": "COALESCE((VAR k = [Limit chosen] RETURN CALCULATE([Records], KEEPFILTERS(Campaign[campaign] > k))), 0)",
             "formatString": "#,0"
           },
           {
             "name": "Exposed wins",
-            "expression": "VAR k = [Limit chosen] RETURN CALCULATE([Subscriptions], KEEPFILTERS(Campaign[campaign] > k))",
+            "expression": "COALESCE((VAR k = [Limit chosen] RETURN CALCULATE([Subscriptions], KEEPFILTERS(Campaign[campaign] > k))), 0)",
             "formatString": "#,0"
           },
           {
@@ -267,6 +267,21 @@
             "name": "Frequency share",
             "expression": "DIVIDE([Attempts], CALCULATE([Attempts], ALLSELECTED(Campaign[frequency])))",
             "formatString": "0.00%"
+          },
+          {
+            "name": "Opportunity cost",
+            "expression": "25 * [Exposed wins]",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Scenario net",
+            "expression": "0.5 * [Excess] - [Opportunity cost]",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Break even",
+            "expression": "DIVIDE(2 * [Excess], [Exposed wins])",
+            "formatString": "#,0.00"
           }
         ],
         "partitions": [

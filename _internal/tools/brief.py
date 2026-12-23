@@ -84,9 +84,9 @@ def build():
             label(66, y+16, description, 15)
 
     fig = slide = renderer = None
-    page("Should follow-up stop after five attempts?",
-         "Test a pause in outbound calls for eligible people after five unsuccessful attempts.",
-         "Keep current practice until a controlled pilot measures the effect on subscriptions.")
+    page("Which follow-up limits merit a trial?",
+         "Six leads overall in one scenario. Four leads among records without previous contact.",
+         "Keep current practice. Confirm costs and recruitment capacity before testing a pause.")
     rows([(f"{attempts:,} attempts", f"{n:,} campaign observations produced {wins:,} term-deposit subscriptions ({wins/n:.2%})."),
           ("21,156 attempts above five", "These attempts account for 16.93% of recorded workload across the campaign."),
           ("253 observed subscriptions", "We cannot tell how many of these outcomes would change under a stopping rule.")])
@@ -103,7 +103,7 @@ def build():
             label(155+w, y+j*26+9, f"{share:.1%}", 14, color, True)
     page("What changes with the threshold?",
          "Count attempts above each limit and subscriptions on observations that cross it.",
-         "Moving from five to four includes 6,119 more attempts and 139 more subscriptions.")
+         "At six, 4,355 fewer attempts and 92 fewer subscriptions fall above the limit than at five.")
     for i, values in enumerate([("Limit", "Rows affected", "Subscriptions", "Excess calls", "Workload")] +
                                [(str(k), f"{a:,}", f"{s:,}", f"{e:,}", f"{e/attempts:.2%}") for k,a,s,e in scenarios]):
         y = 177+42*i
@@ -111,24 +111,28 @@ def build():
             box(43, y-20, 874, 40, PALE)
         for x, value in zip([57,168,370,575,758], values):
             label(x, y, value, 16, TEAL if i==3 else NAVY, i in (0,3))
-    page("Why the pattern needs a pilot",
-         "The dataset summarizes campaign observations. It does not show a sequence of call outcomes.",
-         "Compare randomly assigned policies before changing how agents follow up.")
-    rows([("Selection", "Harder-to-reach people may receive more attempts. A quick yes may end outreach early."),
-          ("Timing", "Duration describes only the last contact. It cannot measure total handling time."),
-          ("Identity", "A row number identifies an observation. A pilot needs stable IDs to avoid repeat enrollment.")])
-    page("The financial result depends on margin",
-         "Illustration only. Assume half the excess calls disappear and 25% of exposed subscriptions are lost.",
-         "Measure actual call costs, contribution and implementation costs before budgeting.")
-    rows([("10,578 call costs avoided", "Half of 21,156 attempts. The assumed loss is 0.25 × 253 = 63.25 expected subscriptions."),
-          ("+4,253 call-cost units", "At 100 call costs per subscription, the calculation is 10,578 − 63.25 × 100."),
-          ("−5,234.5 call-cost units", "At 250 call costs per subscription, lost contribution exceeds avoided workload costs.")])
-    page("Approve a feasibility study first",
-         "Start with people eligible for another call after five unsuccessful attempts. Respect all opt-outs.",
-         "Advance only if response stays within tolerance, workload falls and net value improves.")
-    rows([("Operations   /   Confirm eligibility", "Log consent, timestamps and outcomes. Exclude completed decisions and duplicate enrollments."),
-          ("Analytics   /   Randomize once per person", "Split 1:1 within channel and history groups. Compare a pause with usual permitted outreach."),
-          ("Risk   /   Define the decision rule", "Predefine response tolerance, sample size and follow-up. Track complaints and opt-outs.")])
+    segment = {(r["prior"],int(r["k"])):float(r["net"]) for r in query(12)}
+    net = {k:e*.5-w*25 for k,a,w,e in scenarios}
+    assert max(net,key=net.get)==6 and net[6]-net[5]==122.5
+    assert segment["none",4]==4857.5 and max(segment["prior",k] for k in net)<0
+    page("History changes the ranking",
+         "Assume 50% of excess calls avoided, 25% of exposed wins lost and 100 call costs per win.",
+         "Treat these as scenarios. A change in assumptions can reverse the ranking.")
+    rows([("All observations   /   Six leads by 122.5 units", "Six yields 4,375.5 versus 4,253 at five. That narrow lead depends on the loss assumption."),
+          ("No previous contact   /   Four leads", "At four, 25,815 excess attempts and 322 exposed wins imply 4,857.5 net call-cost units."),
+          ("Previous contact   /   Keep current practice", "All five limits are negative. Even seven gives minus 49.5 units against zero for no change.")])
+    page("How much risk can the business absorb?",
+         "At five, half of 21,156 excess attempts gives 10,578 call costs of potential benefit.",
+         "Obtain actual handling costs and margins. The data records only last-contact duration.")
+    rows([("63.25 subscriptions at risk in the illustration", "One quarter of 253 is an expected loss under the assumption. Actual losses are unknown."),
+          ("Break-even contribution   /   167.24 call costs", "Divide 10,578 by 63.25. Above this value the assumed lost contribution outweighs the benefit."),
+          ("At 250 call costs per subscription", "Net value falls to ?5,234.5 units. The model excludes fixed and implementation costs.")])
+    page("Check recruitment before a pilot",
+         "A quick yes can end outreach early. These historical groups cannot measure a causal effect.",
+         "Require acceptable response, lower workload, positive net value and safe outcomes.")
+    rows([("Log eligibility and consent", "Only 5,491 no-history rows exceeded four calls. These are observations, not unique recruits."),
+          ("Size the trial with local rates", "At 6% response, equal rates and a one-point margin, plan for about 8,854 people per arm."),
+          ("Randomize once per eligible person", "Compare a pause with usual outreach. Track 30-day outcomes, opt-outs and complaints.")])
 
     pdf, ppt = OUT / "Briefing.pdf", OUT / "Campaign_Review.pptx"
     a, b = pdf.with_suffix(".pdf.tmp"), ppt.with_suffix(".pptx.tmp")
@@ -138,7 +142,7 @@ def build():
     deck.save(str(b))
     reader = PdfReader(str(a))
     assert len(reader.pages) == len(Presentation(str(b)).slides) == 6
-    for p, token in zip(reader.pages, ["21,156", "34.4%", "4,355", "Selection", "5,234.5", "Randomize"]):
+    for p, token in zip(reader.pages, ["21,156", "34.4%", "4,355", "4,857.5", "5,234.5", "Randomize"]):
         assert token in p.extract_text(), token
     a.replace(pdf)
     b.replace(ppt)

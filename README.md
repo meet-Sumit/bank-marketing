@@ -1,48 +1,97 @@
 # Bank Marketing Analytics
 
-**Which follow-up limits should a bank evaluate?** Across 45,211 campaign observations, 21,156 attempts occurred beyond the fifth contact. That represents **16.93% of workload**. The affected records include 253 subscriptions. At 50% avoidance, 25% loss and contribution of 100 call costs, six leads five by just 122.5 units. Four leads without previous contact. Every tested cap is negative for the prior-contact group. Keep current practice until costs and pilot feasibility are established.
+**When should a bank pause follow-up calls?** This analysis uses 45,211 campaign observations from a Portuguese bank to compare five contact limits for term-deposit marketing. It connects the workload recorded in the data to a decision about which policy, if any, merits a pilot.
 
-[Read the six-page briefing](reports/Briefing.pdf) · [Review the evidence](reports/Business_Insights.md) · [Download the slides](reports/Campaign_Review.pptx)
+[Executive briefing](reports/Briefing.pdf) ? [Power BI dashboard](powerbi/Bank_Marketing_Dashboard.pbix) ? [Business analysis](reports/Business_Insights.md) ? [Presentation](reports/Campaign_Review.pptx)
 
-![Offline campaign dashboard overview](screenshots/overview.png)
+![Power BI executive overview showing attempts, subscriptions, response and prior campaign outcomes](screenshots/powerbi_overview.png)
 
-## Explore the project
+## Business problem and objectives
 
-| Goal | Where to start |
+Operations wants to reduce repeated outreach. Marketing needs to protect subscriptions. An early success can end a campaign, so lower response among people receiving more calls does not establish that later calls are ineffective.
+
+- Identify where repeat attempts concentrate and how much workload exceeds each limit from three to seven.
+- Compare observations with and without previous campaign contact.
+- Estimate how much lost contribution would offset the value of fewer attempts and assess whether a controlled pilot is feasible.
+
+## Key findings
+
+| Metric | Result | Interpretation |
+| --- | ---: | --- |
+| Campaign observations | 45,211 | A person may appear more than once |
+| Contact attempts | 124,956 | Includes the last contact |
+| Subscriptions | 5,289 | 11.70% of observations |
+| Attempts above five | 21,156 | 16.93% of all attempts |
+| Subscriptions in observations above five | 253 | Outcomes exposed to a policy change, with actual losses unknown |
+
+The 6+ group accounts for **34.4% of attempts and 4.8% of subscriptions**. Only attempts beyond the chosen limit count as excess. For example, eight attempts contribute three excess attempts at a limit of five.
+
+### What changes the decision?
+
+Assume half the excess attempts can be avoided, a quarter of exposed subscriptions would be lost, and each subscription contributes the cost of 100 calls. Net value in call-cost units equals avoided attempts minus lost contribution. Unchanged practice has a net value of zero.
+
+| Population | Highest modeled net among tested caps | Implication |
+| --- | ---: | --- |
+| All observations | +4,375.5 at six | Six beats five by only 122.5 units |
+| No previous contact | +4,857.5 at four | Evaluate four first for this group |
+| Previous contact | ?49.5 at seven | Every tested cap trails current practice |
+
+![Power BI scenario economics showing opportunity cost, modeled net and break-even contribution for limits three through seven](screenshots/powerbi_economics.png)
+
+**Recommendation** ? Keep current practice while measuring actual costs, eligibility and consent. A pilot with a 6% control response, equal expected rates and a one-percentage-point non-inferiority margin would need about 8,854 evaluable people per arm. The 5,491 observations without previous contact that exceeded four attempts cannot establish recruitment capacity. See the [sensitivity analysis and pilot design](reports/Business_Insights.md).
+
+## Explore the dashboards
+
+Open the [PBIX](powerbi/Bank_Marketing_Dashboard.pbix) in Power BI Desktop for the populated report. To inspect the [editable PBIP project](powerbi/Bank_Marketing_Dashboard.pbip), keep the entire powerbi folder together and select **Refresh now** on first open. The source snapshot is embedded.
+
+Other Power BI pages cover [customer segments](screenshots/powerbi_segments.png), [campaign performance](screenshots/powerbi_campaign.png) and [contact efficiency](screenshots/powerbi_efficiency.png).
+
+Without Power BI, download [dashboard.html](reports/dashboard.html) and open it locally in a browser. Filter by history or channel, change the loss and contribution assumptions, and export results to CSV. [Preview the offline dashboard](screenshots/overview.png).
+
+## Dataset and cleaning
+
+S. Moro, P. Rita and P. Cortez (2014), [Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing), UCI Machine Learning Repository, [DOI 10.24432/C5K306](https://doi.org/10.24432/C5K306). The [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) applies to the dataset.
+
+The [raw CSV](data/bank_raw.csv) preserves the semicolon-delimited bank-full.csv file. Its 17 columns describe customer characteristics, loans, contact history, campaign activity and the subscription outcome. The [cleaned CSV](data/bank_cleaned.csv) adds 14 fields, including a row key, group labels, month order and excess attempts.
+
+The [preparation script](python/data_preparation.py) checks the source hash, schema, types, missing values, exact duplicates, ranges and category mappings. It keeps valid negative balances and separates no previous contact from an unknown previous outcome. Every original field and derived column is checked after a CSV round trip.
+
+## Tools and workflow
+
+| Stage | Implementation |
 | --- | --- |
-| Compare limits, change loss assumptions and export CSV | Extract the ZIP and open [dashboard.html](reports/dashboard.html) in a browser |
-| Check the five-attempt scenario | Open [the Excel workbook](excel/Bank_Marketing_Analysis.xlsx) and change cell B4 on Dashboard to a limit from 3 to 7 |
-| Follow the analysis | Read the saved [Python notebook](python/exploratory_analysis.ipynb) with its charts |
-| Review 30 business questions | Read [MySQL queries](sql/business_analysis.sql), especially Q05, Q12, Q21 and Q26 |
-| Explore the report | [Power BI Desktop file](powerbi/Bank_Marketing_Dashboard.pbix) with loaded data and [scenario screenshot](screenshots/powerbi_economics.png) |
-| Inspect the BI design | [Power BI project](powerbi/Bank_Marketing_Dashboard.pbip) with an embedded snapshot, five pages and 40 visuals |
-| Practice explaining the work | [Interview guide](interview/Interview_Guide.md) with timed answers and 65 questions |
+| Profile and explore | [Python notebook](python/exploratory_analysis.ipynb) using pandas, NumPy, Matplotlib and Seaborn for 13 charts and 360 scenarios |
+| Validate in SQL | [30 MySQL 8 queries](sql/business_analysis.sql) covering workload, segmentation, rankings and thresholds. Start with Q01, Q12 and Q26 |
+| Check spreadsheet calculations | [Excel workbook](excel/Bank_Marketing_Analysis.xlsx) with formulas, charts, PivotTable and slicer. Change Dashboard B4 from 3 to 7 |
+| Compare policies | Power Query loads typed data. A disconnected limit table drives DAX measures across five pages and 40 visuals |
+| Communicate the decision | [Six-page PDF](reports/Briefing.pdf), [editable slides](reports/Campaign_Review.pptx) and [technical walkthrough and data dictionary](interview/Interview_Guide.md) |
 
-The disconnected Limits table drives threshold measures. The Scenario Economics page uses the assumptions above. Open the PBIX for the validated snapshot. For a clean PBIP checkout, select **Refresh now** to load the embedded data. Desktop rendered all five pages. All 17 measures matched independent calculations across five caps and four populations. The prior, channel, education, history and limit slicers were exercised and reset. The HTML dashboard works independently. The workbook passed all five limit checks and a cellular slicer reset in native Excel. The workbook, BI model, notebook and reports are saved snapshots.
+## Verification and limitations
 
-## Reproduce the data checks
+The MySQL loader produced identical outputs on two runs. Python matched all 30 result sets. Native Excel recalculated all five limits. After reopening the PBIX, all 17 measures matched Python across five limits and four populations. The [offline tests](tests/test_project.py) check the data, calculations and saved artifacts.
 
-From the extracted project root, use Python 3.12 and uv. The first command installs the locked dependencies. The tests use local files and require no database or Office applications.
+The source lacks stable person IDs, call-level timestamps and actual costs. Duration covers the last contact only. Month labels pool years. Current campaign outcomes, duration and attempt counts would leak future information into a pre-call model. The financial scenarios are illustrative and cannot establish realized savings.
+
+## Reproduce the analysis
+
+Use Python 3.12 and uv from the project root. The offline checks use the included files and require neither Office nor MySQL.
 
 ```shell
 uv sync --locked
 uv run --no-sync python -m pytest -q
 ```
 
-To rebuild the cleaned CSV, run `uv run --no-sync python python/data_preparation.py`. The [preparation script](python/data_preparation.py) verifies the source hash, preserves the 17 source columns and adds an observation key, groupings and threshold measures. It downloads the UCI archive only if the raw file is missing. Rebuilding this CSV does not refresh the other snapshots.
+To regenerate the cleaned CSV and execute the notebook, run the following commands in order. They replace those two files. Other reports and dashboards remain saved snapshots.
 
-For optional database practice, use a dedicated local MySQL 8.0.19+ instance with a fresh project schema with permission to create and update the **bank_campaign** schema. Review [the schema](sql/database_setup.sql) first. Run `uv run --no-sync python sql/load.py` and enter local credentials at the prompts. The loader creates tables, upserts rows, checks totals and runs all 30 questions. Use the SQL file to view individual results.
+```shell
+uv run --no-sync python python/data_preparation.py
+uv run --no-sync jupyter nbconvert --execute --to notebook --inplace python/exploratory_analysis.ipynb
+```
 
-## Data and interpretation
+For optional SQL reproduction, use a dedicated local MySQL instance (tested on 8.0.46). Review the [schema](sql/database_setup.sql) and [loader](sql/load.py) first. Start with a fresh bank_campaign schema and a local account permitted to create and update its objects. Enter credentials at the prompts.
 
-S. Moro, P. Rita and P. Cortez (2014), [Bank Marketing](https://doi.org/10.24432/C5K306), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original semicolon-delimited bank-full.csv is preserved as data/bank_raw.csv. The cleaned derivative and summaries use that file alone.
+```shell
+uv run --no-sync python sql/load.py
+```
 
-One row describes a campaign observation. There is no stable person ID. The campaign field counts attempts including the last contact. Duration measures only that contact. Historical outcomes cannot establish what would have happened under a different policy.
-
-## Rebuild the analysis
-
-After preparing the data, run the notebook from the project root with the following command. It executes the charts, subgroup comparisons, sensitivity grid and approximate non-inferiority planning calculations. The saved report artifacts are separate exports.
-
-    uv run --no-sync jupyter nbconvert --execute --to notebook --inplace python/exploratory_analysis.ipynb
-
-Use the SQL loader only on a dedicated instance. Existing tables are reused, so new constraints apply on fresh creation. Q12 compares prior-contact groups. Q22 averages both middle positions for even counts. Month labels pool years and cannot establish a time trend. The project is descriptive. Outcome, current campaign attempts, duration and derived exposure would leak future information into a pre-call model.
+The loader creates tables, upserts observations, validates totals and runs all 30 questions. Inspect individual results with the SQL file.

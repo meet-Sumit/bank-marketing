@@ -23,3 +23,10 @@ Thumbs.db
 release/
 *.tmp
 *.bak
+/AGENTS.md
+*.p12
+*.kdbx
+*.pbix.tmp
+*.local.json
+.coverage
+.ruff_cache/

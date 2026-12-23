@@ -53,10 +53,27 @@ Use the six [briefing slides](../reports/Briefing.pdf) and pause for a live demo
 - **Action** · Preserve source values, reconcile outcomes across tools, compare five limits and vary economic assumptions.
 - **Result** · The analysis identified 21,156 historical attempts above five, quantified exposure and specified a pilot. No business intervention occurred.
 
-## Resume options after personal review
+## Resume bullets
 
-- Analyzed 45,211 UCI campaign observations with Python and 30 MySQL 8 queries, reconciling 124,956 contacts and 5,289 subscriptions across tools.
-- Compared five outreach limits in Excel and an offline dashboard, identifying 16.93% historical workload above five attempts and designing a randomized evaluation.
+- Analyzed 45,211 bank marketing observations using Python, pandas and 30 MySQL queries, reconciling 124,956 contact attempts and 5,289 subscriptions across tools.
+- Built and validated a five-page Power BI dashboard with 17 DAX measures and 40 visuals, cross-checking 340 measure values against Python and testing five contact limits in Excel.
+- Modeled 360 outreach scenarios with break-even and sensitivity analysis, identifying 21,156 attempts above five per observation and proposing a controlled pilot to evaluate subscription risk.
+
+## LinkedIn project announcement
+
+When should a bank stop following up about a term deposit?
+
+I explored that question using 45,211 observations from the UCI Bank Marketing dataset. One finding stood out. Campaign records with six or more attempts accounted for 34.4% of attempts and just 4.8% of subscriptions.
+
+Would fewer calls improve the result? An early yes can end outreach, so the historical pattern alone cannot answer that question.
+
+I used Python and MySQL to check the numbers, then built Excel and Power BI dashboards to compare contact limits. Across 360 scenarios, I explored how the answer changes with call costs, the value of a subscription and the share of subscriptions that might be lost.
+
+Under one set of assumptions, six attempts led overall and four led for people without previous campaign contact. For previously contacted records, every tested limit fell short of current practice. That difference is why I would measure eligibility and costs before recommending a trial.
+
+What evidence would you want before changing a follow-up policy?
+
+#DataAnalytics #PowerBI #SQL #Python #Excel
 
 ## End-to-end technical walkthrough
 

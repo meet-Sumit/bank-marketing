@@ -4,3 +4,5 @@ data/bank_cleaned.csv text eol=crlf
 *.xlsx binary
 *.pptx binary
 *.png binary
+*.pbix binary
+*.ipynb text eol=lf

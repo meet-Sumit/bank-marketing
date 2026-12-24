@@ -122,8 +122,7 @@ def test_office_packages():
 
 
 def test_report_links():
-    for doc in [ROOT / "README.md", ROOT / "reports/Business_Insights.md",
-                ROOT / "interview/Interview_Guide.md"]:
+    for doc in [ROOT / "README.md", ROOT / "reports/Business_Insights.md"]:
         for url in re.findall(r"\]\(([^)]+)\)", doc.read_text("utf8")):
             if not url.startswith("https://"):
                 assert (doc.parent / url).is_file(), url

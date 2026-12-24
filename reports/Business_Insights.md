@@ -1,7 +1,6 @@
-# Which follow-up call limit merits a pilot?
+# Should the bank cap follow-up calls?
 
-**Recommendation for campaign operations**  
-Keep current practice while measuring eligibility and costs. Six leads across all observations in the baseline illustration. Four is a candidate to investigate among people without previous campaign contact. For previously contacted observations every tested limit trails unchanged practice.
+Don't impose a call limit yet. The best limit depends on how many exposed subscriptions would be lost, which historical records cannot show. First log call-level outcomes, eligibility, and actual costs.
 
 ## Where the effort goes
 
@@ -9,11 +8,11 @@ The campaign recorded **5,289 subscriptions across 45,211 observations** (11.70%
 
 | Attempts per observation | All attempts | Share of attempts | Subscriptions | Share of subscriptions |
 | --- | ---: | ---: | ---: | ---: |
-| 1–2 | 42,554 | 34.1% | 3,962 | 74.9% |
-| 3–5 | 39,471 | 31.6% | 1,074 | 20.3% |
+| 1-2 | 42,554 | 34.1% | 3,962 | 74.9% |
+| 3-5 | 39,471 | 31.6% | 1,074 | 20.3% |
 | 6+ | 42,931 | 34.4% | 253 | 4.8% |
 
-The 6+ group used slightly more attempts than the 1–2 group. The same pattern of lower response at high frequency appears within cellular contacts, where 16.79% subscribed in the 1–2 group and 6.74% in the 6+ group. Harder cases may receive more calls, and an early subscription may end the campaign. Neither comparison establishes a causal effect. Shares are rounded independently.
+The 6+ group used slightly more attempts than the 1-2 group. The same pattern of lower response at high frequency appears within cellular contacts, where 16.79% subscribed in the 1-2 group and 6.74% in the 6+ group. Harder cases may receive more calls, and an early subscription may end the campaign. Neither comparison establishes a causal effect. Shares are rounded independently.
 
 ## Compare possible limits
 
@@ -29,13 +28,23 @@ For each observation, subtract the proposed limit from the attempt count and kee
 
 For example, an observation with eight attempts contributes eight to the first table and three above a limit of five. A limit of four would bring another 6,119 attempts and 139 subscriptions into scope. Five serves as a reference. These nested groups cannot identify the best limit.
 
+## Break-even loss
+
+Assume the bank avoids 50% of calls above each limit and each subscription is worth 100 calls. The table shows the share of exposed subscriptions the bank could lose before lost value cancels out the savings.
+
+| Call limit | 3 | 4 | 5 | 6 | 7 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Break-even loss | 26.0% | 34.8% | 41.8% | 52.2% | 60.3% |
+
+These percentages measure loss tolerance. They do not rank the limits. Each limit exposes a different group of subscriptions, and the actual loss rate for each group is unknown.
+
 ## What is an extra permitted attempt worth?
 
 Assume 50% of attempts above the cap could be removed, 25% of exposed subscriptions would be lost and each contributes 100 marginal call costs. Current practice has incremental net zero. All results below are in call-cost units except counts. Break-even equals avoided attempts divided by expected lost subscriptions. Higher contribution makes a pause less attractive.
 
 | Cap | Avoided | Opportunity cost | Net | Change vs one tighter | Break-even | No previous contact net | Previous contact net |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3 | 18,458.0 | 17,725 | 733.0 | — | 104.14 | 3,051.5 | -2,318.5 |
+| 3 | 18,458.0 | 17,725 | 733.0 | - | 104.14 | 3,051.5 | -2,318.5 |
 | 4 | 13,637.5 | 9,800 | 3,837.5 | +3,104.5 | 139.16 | 4,857.5 | -1,020.0 |
 | 5 | 10,578.0 | 6,325 | 4,253.0 | +415.5 | 167.24 | 4,687.0 | -434.0 |
 | 6 | 8,400.5 | 4,025 | 4,375.5 | +122.5 | 208.71 | 4,470.5 | -95.0 |
@@ -81,4 +90,4 @@ At 500 eligible enrollments per month, 19,676 would require 40 months plus follo
 
 Randomize eligible people once, 1:1 within channel. Keep offers and inbound access unchanged. Compare a pause with permitted usual care by assignment and check per-protocol sensitivity. Pre-register a final analysis, monitor consent, complaints, opt-outs and subgroup disparities, and stop for consent failures. Expand only if the lower 95% confidence bound for the difference exceeds -m, workload falls, net value after implementation costs is positive and safeguards pass.
 
-[SQL queries](../sql/business_analysis.sql) cover baseline (Q01-02), mix (Q05 and Q21), prior contact (Q12), channel (Q14) and limits (Q26-27). [Source and definitions](../README.md).
+[SQL queries](../sql/business_analysis.sql) cover baseline (Q01-02), mix (Q05 and Q21), prior contact (Q12), channel (Q14) and limits (Q26-27). [Source and project overview](../README.md).

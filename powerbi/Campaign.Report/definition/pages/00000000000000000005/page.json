@@ -4,5 +4,82 @@
   "displayName": "Scenario Economics",
   "displayOption": "FitToPage",
   "width": 1280,
-  "height": 720
+  "height": 720,
+  "visualInteractions": [
+    {
+      "source": "000000000000000001f6",
+      "target": "000000000000000001fa",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001f6",
+      "target": "000000000000000001fb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001f6",
+      "target": "000000000000000001fc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fa",
+      "target": "000000000000000001f6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fa",
+      "target": "000000000000000001f7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fa",
+      "target": "000000000000000001f8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fa",
+      "target": "000000000000000001f9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fb",
+      "target": "000000000000000001f6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fb",
+      "target": "000000000000000001f7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fb",
+      "target": "000000000000000001f8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fb",
+      "target": "000000000000000001f9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fc",
+      "target": "000000000000000001f6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fc",
+      "target": "000000000000000001f7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fc",
+      "target": "000000000000000001f8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "000000000000000001fc",
+      "target": "000000000000000001f9",
+      "type": "NoFilter"
+    }
+  ]
 }

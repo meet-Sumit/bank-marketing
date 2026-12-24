@@ -42,7 +42,7 @@ Use the six [briefing slides](../reports/Briefing.pdf) and pause for a live demo
 
 **2:20–3:15 · Demonstrate the calculation.** Open Excel Dashboard. An observation with two attempts contributes zero above five. A record with eight contributes three. The calculation takes the positive difference for each row before summing. At five the total is 21,156. Switch to three and show 36,916. Explain why the number of exposed subscriptions moves from 253 to 709. Open Pivot Review, select cellular and inspect the 6+ group. It contains 180 subscriptions. Clear the slicer and explain why the dashboard still uses all rows. Show Q26 and identify the extra limit dimension in the SQL.
 
-**3:15–4:05 · Explain value.** The bank has no unit cost or observed treatment outcome in this dataset. The sensitivity example on slide five measures results in marginal call costs. If half the historical excess were avoided and a quarter of exposed subscriptions lost, the sign depends on the contribution per subscription. At 100 call costs the balance is positive. At 250 it becomes negative. Both cases are illustrative. This gives finance a specific request for the missing inputs and prevents an unsupported savings claim.
+**3:15–4:05 · Explain value.** The bank has no unit cost or observed treatment outcome in this dataset. The sensitivity example on slide five measures results in marginal call costs. If half the historical excess were avoided and a quarter of exposed subscriptions lost, the sign depends on the contribution per subscription. At 100 call costs the balance is positive. At 250 it falls to -5,234.5 call-cost units at five. Both cases are illustrative. This gives finance a specific request for the missing inputs and prevents an unsupported savings claim.
 
 **4:05–5:00 · Recommend a test.** Start with people who remain undecided after four attempts, have no prior campaign contact and can still be contacted. Assign each person once. Compare stopping with ongoing permitted practice. Measure 30-day subscription by assigned group and monitor workload, complaint rates and opt-outs. Estimate sample size using local eligibility and a business-approved loss margin. Require positive net benefit and evidence that any decline is within that margin. The current results justify feasibility work. Close by showing the offline dashboard and explaining that the native Power BI file was reopened and checked against the project data.
 
@@ -56,8 +56,8 @@ Use the six [briefing slides](../reports/Briefing.pdf) and pause for a live demo
 ## Resume bullets
 
 - Analyzed 45,211 bank marketing observations using Python, pandas and 30 MySQL queries, reconciling 124,956 contact attempts and 5,289 subscriptions across tools.
-- Built and validated a five-page Power BI dashboard with 17 DAX measures and 40 visuals, cross-checking 340 measure values against Python and testing five contact limits in Excel.
-- Modeled 360 outreach scenarios with break-even and sensitivity analysis, identifying 21,156 attempts above five per observation and proposing a controlled pilot to evaluate subscription risk.
+- Built a five-page Power BI dashboard with 17 DAX measures and 40 visuals. Used a disconnected Limits parameter table with SUMX and KEEPFILTERS to compare five contact limits, and built a dynamic Excel workbook with INDEX/MATCH and a PivotTable.
+- Modeled 360 outreach scenarios in Python and identified 21,156 attempts above five per observation (16.93% of workload), with 253 exposed subscriptions. Recommended a pilot to measure the trade-off.
 
 ## LinkedIn project announcement
 
@@ -82,7 +82,7 @@ Operations needs a staffing estimate, finance needs a break-even test, and risk 
 1. **Acquire and profile.** Pin the UCI full file by SHA-256. Preserve all 17 original fields and add a stable row ordinal. Check duplicates, unknowns, ranges, category domains and the relation between previous and pdays.
 2. **Prepare in Python.** In pandas, (df.campaign - k).clip(lower=0) retains only positive differences. Groupby aggregates counts before dividing. Compare original fields and every recomputed derivative after a temporary CSV round trip, then replace the output. Treat current attempts and duration as retrospective information. A predictive alternative needs time-stamped pre-call features and out-of-time validation.
 3. **Load and reconcile.** Calendar month joins many observations to one label. A primary key supports repeatable upserts. Check result counts and values independently with pandas. DENSE_RANK preserves equal response ranks. A secondary display key makes ties reproducible.
-4. **Demonstrate Excel.** Dashboard B4 chooses 3?7. MATCH locates the scenario and INDEX returns the KPI. SUMIF totals attempts above k, then COUNTIF multiplied by k removes the permitted attempts on those rows. D7 changes from 36,916 at three to 13,737 at seven. Pivot Review filters its own cache. Cellular 6+ gives 180 subscriptions and reset gives 253.
+4. **Demonstrate Excel.** Dashboard B4 chooses 3-7. MATCH locates the scenario and INDEX returns the KPI. SUMIF totals attempts above k, then COUNTIF multiplied by k removes the permitted attempts on those rows. D7 changes from 36,916 at three to 13,737 at seven. Pivot Review filters its own cache. Cellular 6+ gives 180 subscriptions and reset gives 253.
 5. **Explain the semantic model.** Power Query decompresses the embedded CSV, promotes headers, assigns types and checks key uniqueness. Campaign is the fact table. Limits is intentionally disconnected because a threshold is an inequality. SELECTEDVALUE defaults to five with no single selection. SUMX sums positive row excess. KEEPFILTERS intersects the threshold with the visible population. DIVIDE leaves an undefined rate blank. Scenario net is half the excess minus 25 times exposed wins. All five pages rendered in Desktop.
 6. **Communicate.** Use the [business memo](../reports/Business_Insights.md) to show what would change the choice. At five, the assumed contribution breaks even at 167.24 call costs. If a randomized trial is infeasible, start with prospective logging and estimate uncertainty. A matched observational comparison would still risk unmeasured confounding.
 
@@ -94,10 +94,10 @@ Operations needs a staffing estimate, finance needs a break-even test, and risk 
 | default, balance, housing, loan | Credit default, average yearly balance in euros, housing and personal loan flags |
 | contact, day, month, duration | Last channel, day of month, month label and final contact seconds |
 | campaign, y | Current campaign attempt count including the last contact and term-deposit outcome |
-| previous, pdays, poutcome | Earlier contact count, elapsed days (?1 for none), prior outcome |
+| previous, pdays, poutcome | Earlier contact count, elapsed days (-1 for none), prior outcome |
 | record_id, subscribed, month_num | Source ordinal, binary yes indicator, calendar sorting key |
 | prior, history, loan_status | Contact flag, separate no-history label, combined loan flags |
-| age_group, balance_group, frequency | Age and balance bands and 1?2, 3?5 or 6+ calls |
+| age_group, balance_group, frequency | Age and balance bands and 1-2, 3-5 or 6+ calls |
 | excess_3 through excess_7 | Attempts above each candidate cap |
 
 ## Practice by phase
@@ -171,7 +171,7 @@ Compare pooled monthly bases before interpreting rates. May has 13,766 rows and 
 
 ## 12. How does previous contact change the decision?
 
-Cross join each observation to five limits. Aggregate by prior flag and limit before pricing. LAG compares adjacent limits within a group. At four, no history gives +4,857.5 and prior gives ?1,020. Calendar months pool different years and cannot support consecutive-month trends.
+Cross join each observation to five limits. Aggregate by prior flag and limit before pricing. LAG compares adjacent limits within a group. At four, no history gives +4,857.5 and prior gives -1,020. Calendar months pool different years and cannot support consecutive-month trends.
 
 ## 13. Where is channel missingness concentrated?
 
@@ -377,9 +377,9 @@ With half the excess avoided and a quarter of exposed wins lost, moving from 100
 
 Use demographic groups to check representation and guardrails. Do not turn historical response differences into automatic exclusions.
 
-## 64. What did the clean replay establish?
+## 64. How did you verify the released analysis?
 
-The earlier project version reproduced its prepared files and SQL outputs in a clean environment. That check predates this consolidated release. Native Power BI was verified separately.
+I compared source fields and derived values after the CSV round trip, ran the MySQL load twice and compared all 30 ordered result sets with Python. I checked Excel at all five limits and compared the reopened Power BI model with the same baseline. These checks validate the calculations. A policy effect still requires a trial.
 
 ## 65. What would improve this analysis most?
 

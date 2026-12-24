@@ -90,10 +90,23 @@ def test_powerbi_structure():
     with ZipFile(folder / "Bank_Marketing_Dashboard.pbix") as native:
         assert native.getinfo("DataModel").file_size > 0
         assert native.testzip() is None
+        for part in native.namelist():
+            if part.startswith("Report/definition/") and part.endswith(".json"):
+                assert json.loads(native.read(part)) == json.loads((folder / ("Campaign." + part)).read_bytes())
         assert sum(f.endswith("/visual.json") for f in native.namelist()) == 40
         assert sum(f.endswith("/page.json") for f in native.namelist()) == 5
     pages = list(folder.rglob("page.json"))
     assert len(pages) == 5
+    visuals = [json.loads(f.read_bytes())["visual"] for f in folder.rglob("visual.json")]
+    pickers = [v for v in visuals if v["visualType"] == "slicer" and
+               v["query"]["queryState"]["Values"]["projections"][0]["queryRef"] == "Limits.Value"]
+    assert len(pickers) == 2
+    assert len({v["syncGroup"]["groupName"] for v in pickers}) == 1
+    for picker in pickers:
+        assert picker["syncGroup"]["filterChanges"]
+        selection = picker["objects"]["selection"][0]["properties"]
+        assert selection["strictSingleSelect"]["expr"]["Literal"]["Value"] == "true"
+    assert any("Campaign.Frequency share" in json.dumps(v) for v in visuals)
     assert all(len(list(p.parent.rglob("visual.json"))) == 8 for p in pages)
 
 

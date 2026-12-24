@@ -39,7 +39,7 @@ function economics(data,k){
  const inputs=['avoid','loss','value'].map(x=>+el(x).value);
  const results=price(data,...inputs);
  const labels=['Cap','Affected','Exposed wins','Excess','Lost value','Net','Change','Break-even'];
- const display=v=>v===null?'?':v.toLocaleString('en-US',{maximumFractionDigits:2});
+ const display=v=>v===null?'—':v.toLocaleString('en-US',{maximumFractionDigits:2});
  el('finance').innerHTML='<thead><tr>'+labels.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
  results.map(row=>'<tr class="'+(row[0]===k?'pick':'')+'">'+row.map(v=>'<td>'+display(v)+'</td>').join('')+'</tr>').join('')+'</tbody>';
  const best=Math.max(...results.map(r=>r[5]));

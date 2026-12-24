@@ -37,6 +37,20 @@
                       "Entity": "Campaign"
                     }
                   },
+                  "Property": "Frequency share"
+                }
+              },
+              "queryRef": "Campaign.Frequency share",
+              "nativeQueryRef": "Frequency share"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Campaign"
+                    }
+                  },
                   "Property": "Affected"
                 }
               },
@@ -117,7 +131,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Select a single limit. Five applies when no single value is selected.'"
+                  "Value": "'Frequency share uses all visible attempts. Choose one limit for pages 4 and 5.'"
                 }
               }
             },

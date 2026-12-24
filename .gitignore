@@ -11,6 +11,12 @@ __pycache__/
 *.pem
 *.key
 *.pfx
+*.p8
+*.jks
+*.secrets.json
+.mylogin.cnf
+*.abf
+*.pbix.bak
 .my.cnf
 *.log
 ~$*
@@ -23,7 +29,6 @@ Thumbs.db
 release/
 *.tmp
 *.bak
-/AGENTS.md
 *.p12
 *.kdbx
 *.pbix.tmp

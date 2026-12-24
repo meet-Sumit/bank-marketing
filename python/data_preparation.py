@@ -43,11 +43,17 @@ def acquire():
         temp.unlink(missing_ok=True)
 
 
+RAW_TYPES = dict.fromkeys("age balance day duration campaign pdays previous".split(), "int64")
+CLEAN_TYPES = {**RAW_TYPES, **dict.fromkeys(
+    ["record_id", "subscribed", "month_num", *(f"excess_{k}" for k in CAPS)], "int64"
+)}
+
+
 def raw_frame(data=None):
     blob = CSV.read_bytes() if data is None else data
     if hashlib.sha256(blob).hexdigest() != HASH:
         raise ValueError("Full file hash changed. Investigate before accepting.")
-    df = pd.read_csv(io.BytesIO(blob), sep=";", encoding="ascii")
+    df = pd.read_csv(io.BytesIO(blob), sep=";", encoding="ascii", dtype=RAW_TYPES)
     if list(df) != FIELDS or df.shape != (45211, 17):
         raise ValueError("Unexpected source schema")
     return df
@@ -103,7 +109,7 @@ def features(df):
         ("frequency", "campaign", [2, 5], ["1-2", "3-5", "6+"])
     ]:
         result[name] = pd.cut(df[field], [-np.inf, *cuts, np.inf], labels=labels).astype("str")
-    result["subscribed"] = df.y.eq("yes").astype(int)
+    result["subscribed"] = df.y.eq("yes").astype("int64")
     result["prior"] = np.where(df.pdays.eq(-1), "none", "prior")
     result["history"] = np.where(df.pdays.eq(-1), "no history", df.poutcome)
     home, personal = df.housing.eq("yes"), df.loan.eq("yes")
@@ -112,7 +118,7 @@ def features(df):
     result["month_num"] = df.month.map(dict(zip(MONTHS, range(1, 13))))
     for k in CAPS:
         result[f"excess_{k}"] = (df.campaign - k).clip(lower=0)
-    return result
+    return result.astype(CLEAN_TYPES)
 
 
 
@@ -121,15 +127,15 @@ def prepare():
     records = raw_frame()
     validate(records)
     # Source ordinal is a reproducible row key within this specific snapshot.
-    records.insert(0, "record_id", range(1, len(records) + 1))
+    records.insert(0, "record_id", np.arange(1, len(records) + 1, dtype="int64"))
     result = features(records)
     if result.isna().any().any():
         raise ValueError("Unassigned group")
     with NamedTemporaryFile(dir=FACT.parent, delete=False) as output:
         tmp = Path(output.name)
     try:
-        result.to_csv(tmp, index=False)
-        saved = pd.read_csv(tmp, dtype={"record_id": "int64", "subscribed": "int64"})
+        result.to_csv(tmp, index=False, lineterminator="\r\n")
+        saved = pd.read_csv(tmp, dtype=CLEAN_TYPES)
         reconcile(saved)
         tmp.replace(FACT)
     except (ValueError, AssertionError, OSError) as exc:

@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Call-cost units | 50% avoided, 25% lost, value 100. Cards use cap 5 unless one cap is selected.'"
+                  "Value": "'All limits | Fixed assumptions of 50% avoided, 25% lost and 100 call costs per win. Cards show the selected limit.'"
                 }
               }
             },

@@ -1,5 +1,5 @@
 data/bank_raw.csv -text
-data/bank_cleaned.csv text eol=crlf
+data/bank_cleaned.csv text eol=lf
 *.pdf binary
 *.xlsx binary
 *.pptx binary

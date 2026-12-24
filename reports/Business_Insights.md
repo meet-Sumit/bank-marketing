@@ -1,4 +1,4 @@
-# Should the bank pause outreach after five attempts?
+# Which follow-up call limit merits a pilot?
 
 **Recommendation for campaign operations**  
 Keep current practice while measuring eligibility and costs. Six leads across all observations in the baseline illustration. Four is a candidate to investigate among people without previous campaign contact. For previously contacted observations every tested limit trails unchanged practice.
@@ -35,13 +35,13 @@ Assume 50% of attempts above the cap could be removed, 25% of exposed subscripti
 
 | Cap | Avoided | Opportunity cost | Net | Change vs one tighter | Break-even | No previous contact net | Previous contact net |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3 | 18,458.0 | 17,725 | 733.0 | ? | 104.14 | 3,051.5 | -2,318.5 |
+| 3 | 18,458.0 | 17,725 | 733.0 | — | 104.14 | 3,051.5 | -2,318.5 |
 | 4 | 13,637.5 | 9,800 | 3,837.5 | +3,104.5 | 139.16 | 4,857.5 | -1,020.0 |
 | 5 | 10,578.0 | 6,325 | 4,253.0 | +415.5 | 167.24 | 4,687.0 | -434.0 |
 | 6 | 8,400.5 | 4,025 | 4,375.5 | +122.5 | 208.71 | 4,470.5 | -95.0 |
 | 7 | 6,868.5 | 2,850 | 4,018.5 | -357.0 | 241.00 | 4,068.0 | -49.5 |
 
-Moving from five to six gives up 2,177.5 assumed avoided call costs but reduces opportunity cost by 2,300. The resulting 122.5 advantage is fragile. With value 100, the two tie when the assumed loss fraction is 2,177.5 / 9,200 = 23.67%. At five, raising contribution to 250 changes net from +4,253 to ?5,234.5. Call duration covers only the last contact. Neither marginal cost nor incremental losses are observed.
+Moving from five to six gives up 2,177.5 assumed avoided call costs but reduces opportunity cost by 2,300. The resulting 122.5 advantage is fragile. With value 100, the two tie when the assumed loss fraction is 2,177.5 / 9,200 = 23.67%. At five, raising contribution to 250 changes net from +4,253 to -5,234.5. Call duration covers only the last contact. Neither marginal cost nor incremental losses are observed.
 
 For the 36,954 rows without previous contact, four exposes 322 wins and 25,815 excess attempts. For the other 8,257, even seven loses 49.5 units. Separating the groups is useful for planning, but cannot establish the best policy. The five unknown outcomes with previous contact remain in the prior group.
 
@@ -65,20 +65,20 @@ First log eligibility at four unsuccessful calls without prior campaign contact.
 
 Plan for any term deposit within 30 days. Let d equal the treatment rate minus the usual rate and m the largest acceptable absolute decline. For equal allocation, 80% power and one-sided 2.5% significance, approximate evaluable participants per arm by rounding up
 
-    [p(1?p) + (p+d)(1?p?d)] ? (1.960 + 0.842)? / (m+d)?
+    [p(1-p) + (p+d)(1-p-d)] * (1.960 + 0.842)^2 / (m+d)^2
 
-The notebook uses unrounded normal quantiles. The approximation requires d above ?m. Total enrollment allows 10% missing outcomes. At an illustrative 6% control rate, even a one-point margin accepts a relative decline of 16.7%. Risk owners must justify that tolerance independently of recruitment capacity.
+The notebook uses unrounded normal quantiles. The approximation requires d above -m. Total enrollment allows 10% missing outcomes. At an illustrative 6% control rate, even a one-point margin accepts a relative decline of 16.7%. Risk owners must justify that tolerance independently of recruitment capacity.
 
 | Margin in percentage points | Expected difference in points | Evaluable per arm | Total enrollment |
 | ---: | ---: | ---: | ---: |
 | 0.5 | 0 | 35,415 | 78,700 |
-| 1.0 | ?0.25 | 15,432 | 34,294 |
+| 1.0 | -0.25 | 15,432 | 34,294 |
 | 1.0 | 0 | 8,854 | 19,676 |
 | 1.0 | +0.25 | 5,777 | 12,838 |
 | 1.5 | 0 | 3,935 | 8,745 |
 
 At 500 eligible enrollments per month, 19,676 would require 40 months plus follow-up. That rate is hypothetical. Check local volume, multi-wave feasibility, clustering and missingness with a statistician before launch. Do not widen the margin to make enrollment easier.
 
-Randomize eligible people once, 1:1 within channel. Keep offers and inbound access unchanged. Compare a pause with permitted usual care by assignment and check per-protocol sensitivity. Pre-register a final analysis, monitor consent, complaints, opt-outs and subgroup disparities, and stop for consent failures. Expand only if the lower 95% confidence bound for the difference exceeds ?m, workload falls, net value after implementation costs is positive and safeguards pass.
+Randomize eligible people once, 1:1 within channel. Keep offers and inbound access unchanged. Compare a pause with permitted usual care by assignment and check per-protocol sensitivity. Pre-register a final analysis, monitor consent, complaints, opt-outs and subgroup disparities, and stop for consent failures. Expand only if the lower 95% confidence bound for the difference exceeds -m, workload falls, net value after implementation costs is positive and safeguards pass.
 
-[SQL queries](../sql/business_analysis.sql) cover baseline (Q01?02), mix (Q05 and Q21), prior contact (Q12), channel (Q14) and limits (Q26?27). [Source and definitions](../README.md).
+[SQL queries](../sql/business_analysis.sql) cover baseline (Q01-02), mix (Q05 and Q21), prior contact (Q12), channel (Q14) and limits (Q26-27). [Source and definitions](../README.md).

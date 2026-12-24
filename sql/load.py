@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from data_preparation import ROOT, FACT, MONTHS, reconcile
+from data_preparation import ROOT, FACT, MONTHS, reconcile, CLEAN_TYPES
 
 SQL = ROOT / "sql"
 
@@ -17,7 +17,7 @@ def statements(path):
 
 
 def load(conn, output=None):
-    df = pd.read_csv(FACT)
+    df = pd.read_csv(FACT, dtype=CLEAN_TYPES)
     reconcile(df)
 
     with conn.cursor() as cur:
@@ -60,7 +60,7 @@ def load(conn, output=None):
                 output.mkdir(parents=True, exist_ok=True)
                 dest = output / f"Q{number:02}.csv"
                 tmp = dest.with_suffix(".tmp")
-                result.to_csv(tmp, index=False)
+                result.to_csv(tmp, index=False, lineterminator="\n")
                 tmp.replace(dest)
 
 

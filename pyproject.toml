@@ -5,7 +5,7 @@ description = "Bank marketing campaign performance and contact workload analysis
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "pandas", "numpy", "matplotlib", "seaborn",
-    "pymysql",
+    "pymysql[rsa]",
     "jupyter", "ipykernel", "requests", "pytest",
 ]
 

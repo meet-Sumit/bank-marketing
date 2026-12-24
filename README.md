@@ -9,8 +9,8 @@ Don't impose a call limit yet. The best limit depends on how many exposed subscr
 
 ## Three key findings
 
-1. **Repeat outreach accounted for a third of the work.** Across 45,211 campaign observations at a Portuguese bank, those with six or more calls accounted for 34.4% of 124,956 attempts and 4.8% of 5,289 term-deposit subscriptions.
-2. **A five-call limit would affect 253 subscriptions.** The bank made 21,156 calls beyond the fifth attempt (16.93% of all calls). The 253 subscriptions came from records that exceeded five calls. How many depended on those extra calls is unknown.
+1. **Records with 6+ calls took a third of the work.** Across 45,211 campaign observations at a Portuguese bank, those with six or more calls accounted for 34.4% of 124,956 attempts and 4.8% of 5,289 term-deposit subscriptions.
+2. **A five-call limit exposes 253 subscriptions.** The bank made 21,156 calls beyond the fifth attempt (16.93% of all calls). The 253 subscriptions came from records that exceeded five calls. How many depended on those extra calls is unknown.
 3. **At five calls, the break-even loss is 41.8%.** If the bank avoids half the excess calls and each subscription is worth 100 calls, losing 41.8% of exposed subscriptions would erase the savings. This threshold measures loss tolerance. It cannot rank the limits.
 
 ![Power BI overview of calls, subscriptions and prior campaign outcomes](screenshots/powerbi_overview.png)
@@ -44,7 +44,7 @@ uv run --no-sync python python/data_preparation.py
 uv run --no-sync jupyter nbconvert --execute --to notebook --inplace python/exploratory_analysis.ipynb
 ```
 
-Optional SQL run on a dedicated MySQL 8 instance with a fresh `bank_campaign` schema.
+Optional SQL run on a dedicated MySQL 8.0.19+ instance with a fresh `bank_campaign` schema.
 
 ```shell
 uv run --no-sync python sql/load.py

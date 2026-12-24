@@ -35,6 +35,8 @@ Source: [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+market
 
 ## Reproduce
 
+`tests/test_mysql.py` requires local Windows MySQL binaries (`mysqld.exe` and `mysql.exe`) in the default MySQL 8.0 bin directory or the directory set by `MYSQL_BIN`. Without them, pytest reports `42 passed, 1 skipped` instead of `43 passed`.
+
 Run from the project root with Python 3.12 and uv. The last two commands overwrite the cleaned CSV and notebook.
 
 ```shell

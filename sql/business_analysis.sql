@@ -140,7 +140,7 @@ SELECT history,SUM(campaign) attempts,AVG(CAST((previous) AS DECIMAL(20,8))) pri
  GROUP BY history
  ORDER BY attempts DESC,history;
 
--- Q20 How does prior success vary by channel?
+-- Q20 How does current response vary by channel among previously successful observations?
 SELECT contact,COUNT(*) n,AVG(CAST((subscribed) AS DECIMAL(20,8))) response
  FROM outreach
  WHERE history='success'

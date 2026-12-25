@@ -70,7 +70,7 @@ The [offline dashboard](dashboard.html) recalculates the comparison by channel a
 
 ## Is a pilot feasible?
 
-The pilot evaluates a four-call limit because it yielded the highest modeled net value (4,857.5 call-cost units) among records with no previous contact under baseline assumptions. First log eligibility at four unsuccessful calls without prior campaign contact. The 5,491 rows above four are a scale reference only. There is no person identifier, consent ledger or enrollment period. Deduplicate with stable IDs, exclude opt-outs and completed decisions, and include only people eligible for another call. Keep the usual policy for the prior group pending stronger evidence.
+The pilot evaluates a four-call limit because it yielded the highest modeled net value (4,857.5 call-cost units) among records with no previous contact under baseline assumptions. First log eligibility at four unsuccessful calls without prior campaign contact. The 5,491 rows without previous contact above four are a scale reference only. There is no person identifier, consent ledger or enrollment period. Deduplicate with stable IDs, exclude opt-outs and completed decisions, and include only people eligible for another call. Keep the usual policy for the prior group pending stronger evidence.
 
 Plan for any term deposit within 30 days. Let d equal the treatment rate minus the usual rate and m the largest acceptable absolute decline. For equal allocation, 80% power and one-sided 2.5% significance, approximate evaluable participants per arm by rounding up
 
